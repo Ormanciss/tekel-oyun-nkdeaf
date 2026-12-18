@@ -13,6 +13,13 @@
   const PENALTY_CHANCE = 0.18; // %18 ceza tabelası ihtimali
   const PENALTY_POINTS = 15;
   const HIGHSCORE_KEY = "tekelciyi_vur_highscore_v1";
+  const LEADERBOARD_KEY = "tekelciyi_vur_leaderboard_v1";
+  const PLAYER_NAME_KEY = "tekelciyi_vur_player_name_v1";
+
+  // Ortak online sıralama için ücretsiz Firebase Realtime Database URL'si
+  // Örnek: "https://tekel-oyunu-default-rtdb.europe-west1.firebasedatabase.app"
+  // Boş bırakılırsa cihaz içi (localStorage) Top 10 sıralama kullanılır.
+  const FIREBASE_DB_URL = "";
 
   // 5 Çıkış Bölgesi (x, y: alt-orta referans noktası; w, h: normalize 0..1)
   const spawnZones = [
@@ -44,8 +51,16 @@
 
   const screenStart = document.getElementById("screen-start");
   const screenGameover = document.getElementById("screen-gameover");
+  const screenLeaderboard = document.getElementById("screen-leaderboard");
   const btnPlay = document.getElementById("btn-play");
   const btnReplay = document.getElementById("btn-replay");
+  const btnOpenLeaderboard = document.getElementById("btn-open-leaderboard");
+  const btnCloseLeaderboard = document.getElementById("btn-close-leaderboard");
+  const playerNameInput = document.getElementById("player-name-input");
+  const gameoverLeaderboardEl = document.getElementById("gameover-leaderboard");
+  const modalLeaderboardEl = document.getElementById("modal-leaderboard");
+  const leaderboardModeBadge = document.getElementById("leaderboard-mode-badge");
+  const modalLeaderboardModeBadge = document.getElementById("modal-leaderboard-mode-badge");
 
   const finalScoreEl = document.getElementById("final-score");
   const finalHighscoreEl = document.getElementById("final-highscore");
@@ -60,6 +75,8 @@
     friendIdle: null,
     friendHit: null,
     bottle: null,
+    bottleEfes: null,
+    bottleStella: null,
     penaltySign: null
   };
 
@@ -83,18 +100,23 @@
   }
 
   async function loadAllAssets() {
-    const [bg, friendIdle, friendHit, bottle, penaltySign] = await Promise.all([
-      loadImageWithFallback(["assets/bg.jpeg", "assets/bg.jpg"]),
-      loadImageWithFallback(["assets/friend_idle.png"]),
-      loadImageWithFallback(["assets/friend_hit.png"]),
-      loadImageWithFallback(["assets/bottle.png"]),
-      loadImageWithFallback(["assets/penalty_sign.png"])
-    ]);
+    const [bg, friendIdle, friendHit, bottle, bottleEfes, bottleStella, penaltySign] =
+      await Promise.all([
+        loadImageWithFallback(["assets/bg.jpeg", "assets/bg.jpg"]),
+        loadImageWithFallback(["assets/friend_idle.png"]),
+        loadImageWithFallback(["assets/friend_hit.png"]),
+        loadImageWithFallback(["assets/bottle.png"]),
+        loadImageWithFallback(["assets/bottle_efes.png", "assets/bottle.png"]),
+        loadImageWithFallback(["assets/bottle_stella.png", "assets/bottle.png"]),
+        loadImageWithFallback(["assets/penalty_sign.png"])
+      ]);
 
     assets.bg = bg;
     assets.friendIdle = friendIdle;
     assets.friendHit = friendHit;
     assets.bottle = bottle;
+    assets.bottleEfes = bottleEfes;
+    assets.bottleStella = bottleStella;
     assets.penaltySign = penaltySign;
   }
 
@@ -350,6 +372,129 @@
   }
 
   // =========================================================================
+  // SIRALAMA TABLOSU (TOP 10 — CİHAZ İÇİ + OPSİYONEL ONLINE FIREBASE)
+  // =========================================================================
+  function getPlayerName() {
+    const raw = playerNameInput ? playerNameInput.value.trim() : "";
+    const clean = raw.slice(0, 18);
+    if (clean) {
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, clean);
+      } catch {}
+      return clean;
+    }
+    return "Tekelci";
+  }
+
+  function restorePlayerName() {
+    if (!playerNameInput) return;
+    try {
+      const saved = localStorage.getItem(PLAYER_NAME_KEY);
+      if (saved) playerNameInput.value = saved;
+    } catch {}
+  }
+
+  function loadLocalLeaderboard() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveLocalLeaderboard(entries) {
+    try {
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(entries.slice(0, 10)));
+    } catch {}
+  }
+
+  function sortTop10(entries) {
+    return [...entries]
+      .sort((a, b) => b.score - a.score || b.accuracy - a.accuracy || a.ts - b.ts)
+      .slice(0, 10);
+  }
+
+  function updateLeaderboardBadges() {
+    const label = FIREBASE_DB_URL ? "ONLINE CANLI" : "CİHAZ TOP 10";
+    if (leaderboardModeBadge) leaderboardModeBadge.textContent = label;
+    if (modalLeaderboardModeBadge) modalLeaderboardModeBadge.textContent = label;
+  }
+
+  async function fetchLeaderboard() {
+    if (FIREBASE_DB_URL) {
+      try {
+        const base = FIREBASE_DB_URL.replace(/\/+$/, "");
+        const res = await fetch(`${base}/scores.json`);
+        if (res.ok) {
+          const data = await res.json();
+          const list = data ? Object.values(data) : [];
+          return sortTop10(list);
+        }
+      } catch {
+        // Ağ hatası olursa yerel listeye düş
+      }
+    }
+    return sortTop10(loadLocalLeaderboard());
+  }
+
+  async function submitScoreToLeaderboard(entry) {
+    const localList = sortTop10([...loadLocalLeaderboard(), entry]);
+    saveLocalLeaderboard(localList);
+
+    if (FIREBASE_DB_URL) {
+      try {
+        const base = FIREBASE_DB_URL.replace(/\/+$/, "");
+        await fetch(`${base}/scores.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+      } catch {
+        // Online kayıt başarısız olsa bile yerel kayıt korundu
+      }
+    }
+    return fetchLeaderboard();
+  }
+
+  function renderLeaderboardList(listEl, entries, highlightId = null) {
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    if (!entries || entries.length === 0) {
+      const li = document.createElement("li");
+      li.className = "lb-empty";
+      li.textContent = "Henüz kayıtlı skor yok. İlk skoru sen yap!";
+      listEl.appendChild(li);
+      return;
+    }
+
+    const medals = ["🥇", "🥈", "🥉"];
+    entries.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = "leaderboard-item" + (highlightId && item.id === highlightId ? " highlight" : "");
+
+      const rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = medals[idx] || `${idx + 1}.`;
+
+      const name = document.createElement("span");
+      name.className = "lb-name";
+      name.textContent = item.name || "Tekelci";
+
+      const acc = document.createElement("span");
+      acc.className = "lb-acc";
+      acc.textContent = `%${item.accuracy ?? 0}`;
+
+      const score = document.createElement("span");
+      score.className = "lb-score";
+      score.textContent = `${item.score}`;
+
+      li.append(rank, name, acc, score);
+      listEl.appendChild(li);
+    });
+  }
+
+  // =========================================================================
   // YARDIMCI FONKSİYONLAR
   // =========================================================================
   function clamp(val, min, max) {
@@ -430,7 +575,7 @@
   // =========================================================================
   // PARTİKÜL SİSTEMİ (Bira köpüğü + yeşil cam parçacıkları)
   // =========================================================================
-  function spawnHitParticles(x, y, isPenalty = false) {
+  function spawnHitParticles(x, y, isPenalty = false, bottleType = "stella") {
     if (isPenalty) {
       for (let i = 0; i < 24; i++) {
         const angle = Math.random() * Math.PI * 2;
@@ -473,8 +618,11 @@
       });
     }
 
-    // Yeşil cam parçacıkları
-    const glassColors = ["#2ee57a", "#19b85c", "#86efac", "#0f7a3d"];
+    // Cam parçacıkları (Efes Tombul: kehribar/kahverengi cam, Stella: yeşil cam)
+    const glassColors =
+      bottleType === "efes"
+        ? ["#d97706", "#b45309", "#f59e0b", "#78350f"]
+        : ["#2ee57a", "#19b85c", "#86efac", "#0f7a3d"];
     for (let i = 0; i < 18; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 150 + Math.random() * 400;
@@ -495,7 +643,8 @@
     }
   }
 
-  function spawnMissParticles(x, y) {
+  function spawnMissParticles(x, y, bottleType = "stella") {
+    const shardColor = bottleType === "efes" ? "#d97706" : "#4ade80";
     for (let i = 0; i < 9; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 60 + Math.random() * 160;
@@ -505,7 +654,7 @@
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 60,
         size: 3 + Math.random() * 5,
-        color: Math.random() < 0.5 ? "rgba(255,255,255,0.8)" : "#4ade80",
+        color: Math.random() < 0.5 ? "rgba(255,255,255,0.8)" : shardColor,
         shape: "shard",
         rotation: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 10,
@@ -629,6 +778,9 @@
     const depthFactor = clamp(targetY / CANVAS_H, 0.35, 1.0);
     const endScale = 0.24 + depthFactor * 0.18;
 
+    // Her atışta rastgele Efes Tombul veya Stella şişesi seç
+    const bottleType = Math.random() < 0.5 ? "efes" : "stella";
+
     state.bottles.push({
       startX,
       startY,
@@ -640,11 +792,12 @@
       startScale: 1.08,
       endScale,
       spinDir: targetX >= startX ? 1 : -1,
-      spinSpeed: 18 + Math.random() * 5
+      spinSpeed: 18 + Math.random() * 5,
+      bottleType
     });
   }
 
-  function resolveBottleImpact(impactX, impactY) {
+  function resolveBottleImpact(impactX, impactY, bottleType = "stella") {
     // Yakın hedefler (y değeri daha büyük olanlar) öncelikli kontrol edilir
     const sortedTargets = [...state.targets].sort((a, b) => b.zone.y - a.zone.y);
     const pad = 12; // Dokunmatik/hızlı tıklama için hafif tolerans
@@ -675,7 +828,7 @@
     if (!hitTarget) {
       // Iskalama
       state.combo = 0;
-      spawnMissParticles(impactX, impactY);
+      spawnMissParticles(impactX, impactY, bottleType);
       SoundEngine.playMiss();
       updateHUD();
       return;
@@ -713,7 +866,7 @@
 
     SoundEngine.playGlassHit();
     triggerShake(9, 0.2);
-    spawnHitParticles(impactX, impactY, false);
+    spawnHitParticles(impactX, impactY, false, bottleType);
 
     // Skor + motivasyon / kombo yazısı
     addFloatingText(impactX, impactY - 10, `+${gained}`, "#ffcb3b", 1.15);
@@ -790,6 +943,18 @@
 
     updateHUD();
     screenGameover.classList.remove("hidden");
+
+    // Skoru sıralamaya kaydet ve Top 10'u göster
+    const entry = {
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name: getPlayerName(),
+      score: state.score,
+      accuracy,
+      ts: Date.now()
+    };
+    submitScoreToLeaderboard(entry).then((list) => {
+      renderLeaderboardList(gameoverLeaderboardEl, list, entry.id);
+    });
   }
 
   // =========================================================================
@@ -1020,7 +1185,7 @@
       const b = state.bottles[i];
       b.elapsed += dt;
       if (b.elapsed >= b.duration) {
-        resolveBottleImpact(b.targetX, b.targetY);
+        resolveBottleImpact(b.targetX, b.targetY, b.bottleType);
         state.bottles.splice(i, 1);
       }
     }
@@ -1085,10 +1250,15 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      if (assets.bottle) {
-        ctx.drawImage(assets.bottle, -size / 2, -size / 2, size, size);
+      const bottleImg =
+        b.bottleType === "efes"
+          ? assets.bottleEfes || assets.bottle
+          : assets.bottleStella || assets.bottle;
+
+      if (bottleImg) {
+        ctx.drawImage(bottleImg, -size / 2, -size / 2, size, size);
       } else {
-        ctx.fillStyle = "#15803d";
+        ctx.fillStyle = b.bottleType === "efes" ? "#b45309" : "#15803d";
         ctx.fillRect(-size * 0.2, -size * 0.5, size * 0.4, size);
       }
       ctx.restore();
@@ -1241,10 +1411,27 @@
   });
 
   window.addEventListener("keydown", (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (e.key === "d" || e.key === "D") {
       toggleCalibrationMode();
     }
   });
+
+  if (btnOpenLeaderboard) {
+    btnOpenLeaderboard.addEventListener("click", (e) => {
+      e.stopPropagation();
+      screenLeaderboard.classList.remove("hidden");
+      fetchLeaderboard().then((list) => renderLeaderboardList(modalLeaderboardEl, list));
+    });
+  }
+
+  if (btnCloseLeaderboard) {
+    btnCloseLeaderboard.addEventListener("click", (e) => {
+      e.stopPropagation();
+      screenLeaderboard.classList.add("hidden");
+    });
+  }
 
   btnPlay.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1310,6 +1497,8 @@
   }
 
   // Başlatma
+  restorePlayerName();
+  updateLeaderboardBadges();
   updateHUD();
   loadAllAssets().then(() => {
     requestAnimationFrame(gameLoop);

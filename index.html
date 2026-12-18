@@ -76,13 +76,28 @@
         </p>
 
         <ul class="rules-list">
-          <li><span>🎯</span><span>Tıkla veya dokun: Bira şişesini hedefe fırlat.</span></li>
+          <li><span>🎯</span><span>Tıkla veya dokun: Efes Tombul &amp; Stella şişelerini hedefe fırlat.</span></li>
           <li><span>🔥</span><span>Peş peşe isabetlerle <strong>x2, x3...</strong> kombo kazan.</span></li>
           <li><span>🚫</span><span><strong>"Saat 22:00 Satış Yasak"</strong> tabelasına vurma! (<strong>-15 puan</strong> &amp; kombo sıfırlanır)</span></li>
           <li><span>⚡</span><span>Son 20 saniyede tempo hızlanır, aynı anda 2 hedef çıkabilir!</span></li>
         </ul>
 
-        <button id="btn-play" class="btn-primary" type="button">OYNA</button>
+        <div class="player-name-row">
+          <label for="player-name-input" class="player-name-label">OYUNCU ADI</label>
+          <input
+            id="player-name-input"
+            class="player-name-input"
+            type="text"
+            maxlength="18"
+            placeholder="Adını yaz..."
+            autocomplete="nickname"
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-play" class="btn-primary" type="button">OYNA</button>
+          <button id="btn-open-leaderboard" class="btn-secondary" type="button">🏆 SIRALAMA</button>
+        </div>
         <p class="hint-text">İpucu: Kalibrasyon modu için klavyeden <kbd>D</kbd> tuşuna bas.</p>
       </div>
     </section>
@@ -108,7 +123,31 @@
           </div>
         </div>
 
+        <div class="leaderboard-box">
+          <div class="leaderboard-header">
+            <span>🏆 SIRALAMA (TOP 10)</span>
+            <span id="leaderboard-mode-badge" class="lb-mode-badge">CİHAZ</span>
+          </div>
+          <ol id="gameover-leaderboard" class="leaderboard-list"></ol>
+        </div>
+
         <button id="btn-replay" class="btn-primary" type="button">TEKRAR OYNA</button>
+      </div>
+    </section>
+
+    <!-- Sıralama Modalı (Başlangıç Ekranından) -->
+    <section id="screen-leaderboard" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div class="badge-top">🏆 EN İYİ NİŞANCILAR</div>
+        <h2 class="game-title gameover-title">SIRALAMA</h2>
+        <div class="leaderboard-box">
+          <div class="leaderboard-header">
+            <span>TOP 10 SKOR</span>
+            <span id="modal-leaderboard-mode-badge" class="lb-mode-badge">CİHAZ</span>
+          </div>
+          <ol id="modal-leaderboard" class="leaderboard-list"></ol>
+        </div>
+        <button id="btn-close-leaderboard" class="btn-primary" type="button">GERİ DÖN</button>
       </div>
     </section>
   </main>
