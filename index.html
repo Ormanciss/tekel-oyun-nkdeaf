@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>TEKELCİYİ VUR!</title>
   <link rel="stylesheet" href="style.css" />
@@ -55,53 +55,53 @@
       <div id="calibration-banner" class="calibration-banner hidden">
         <span>🛠️ KALİBRASYON MODU (D: Kapat) — Kutuları sürükle, sağ-alt köşeden boyutlandır. Güncel JSON konsolda.</span>
       </div>
-
-      <!-- Başlangıç Ekranı -->
-      <section id="screen-start" class="overlay-screen">
-        <div class="modal-card">
-          <div class="badge-top">🍺 ARCADE NİŞAN OYUNU</div>
-          <h1 class="game-title">TEKELCİYİ VUR!</h1>
-          <p class="game-subtitle">
-            Rafların ve tezgâhın arkasından kafasını uzatan tekelciye şişeni fırlat, 60 saniyede en yüksek skoru yap!
-          </p>
-
-          <ul class="rules-list">
-            <li><span>🎯</span><span>Tıkla veya dokun: Bira şişesini hedefe fırlat.</span></li>
-            <li><span>🔥</span><span>Peş peşe isabetlerle <strong>x2, x3...</strong> kombo kazan.</span></li>
-            <li><span>🚫</span><span><strong>"Saat 22:00 Satış Yasak"</strong> tabelasına vurma! (<strong>-15 puan</strong> &amp; kombo sıfırlanır)</span></li>
-            <li><span>⚡</span><span>Son 20 saniyede tempo hızlanır, aynı anda 2 hedef çıkabilir!</span></li>
-          </ul>
-
-          <button id="btn-play" class="btn-primary" type="button">OYNA</button>
-          <p class="hint-text">İpucu: Kalibrasyon modu için klavyeden <kbd>D</kbd> tuşuna bas.</p>
-        </div>
-      </section>
-
-      <!-- Oyun Sonu Ekranı -->
-      <section id="screen-gameover" class="overlay-screen hidden">
-        <div class="modal-card">
-          <div id="new-record-badge" class="badge-record hidden">🏆 YENİ REKOR!</div>
-          <h2 class="game-title gameover-title">SÜRE BİTTİ!</h2>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">TOPLAM SKOR</span>
-              <span id="final-score" class="stat-value accent-gold">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">EN YÜKSEK SKOR</span>
-              <span id="final-highscore" class="stat-value accent-green">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">İSABET ORANI</span>
-              <span id="final-accuracy" class="stat-value accent-cyan">0%</span>
-            </div>
-          </div>
-
-          <button id="btn-replay" class="btn-primary" type="button">TEKRAR OYNA</button>
-        </div>
-      </section>
     </div>
+
+    <!-- Başlangıç Ekranı -->
+    <section id="screen-start" class="overlay-screen">
+      <div class="modal-card">
+        <div class="badge-top">🍺 ARCADE NİŞAN OYUNU</div>
+        <h1 class="game-title">TEKELCİYİ VUR!</h1>
+        <p class="game-subtitle">
+          Rafların ve tezgâhın arkasından kafasını uzatan tekelciye şişeni fırlat, 60 saniyede en yüksek skoru yap!
+        </p>
+
+        <ul class="rules-list">
+          <li><span>🎯</span><span>Tıkla veya dokun: Bira şişesini hedefe fırlat.</span></li>
+          <li><span>🔥</span><span>Peş peşe isabetlerle <strong>x2, x3...</strong> kombo kazan.</span></li>
+          <li><span>🚫</span><span><strong>"Saat 22:00 Satış Yasak"</strong> tabelasına vurma! (<strong>-15 puan</strong> &amp; kombo sıfırlanır)</span></li>
+          <li><span>⚡</span><span>Son 20 saniyede tempo hızlanır, aynı anda 2 hedef çıkabilir!</span></li>
+        </ul>
+
+        <button id="btn-play" class="btn-primary" type="button">OYNA</button>
+        <p class="hint-text">İpucu: Kalibrasyon modu için klavyeden <kbd>D</kbd> tuşuna bas.</p>
+      </div>
+    </section>
+
+    <!-- Oyun Sonu Ekranı -->
+    <section id="screen-gameover" class="overlay-screen hidden">
+      <div class="modal-card">
+        <div id="new-record-badge" class="badge-record hidden">🏆 YENİ REKOR!</div>
+        <h2 class="game-title gameover-title">SÜRE BİTTİ!</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">TOPLAM SKOR</span>
+            <span id="final-score" class="stat-value accent-gold">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">EN YÜKSEK SKOR</span>
+            <span id="final-highscore" class="stat-value accent-green">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">İSABET ORANI</span>
+            <span id="final-accuracy" class="stat-value accent-cyan">0%</span>
+          </div>
+        </div>
+
+        <button id="btn-replay" class="btn-primary" type="button">TEKRAR OYNA</button>
+      </div>
+    </section>
   </main>
 
   <script src="game.js"></script>
