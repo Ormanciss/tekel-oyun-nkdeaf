@@ -110,7 +110,7 @@
   // Ortak online sıralama için ücretsiz Firebase Realtime Database URL'si
   // Örnek: "https://tekel-oyunu-default-rtdb.europe-west1.firebasedatabase.app"
   // Boş bırakılırsa cihaz içi (localStorage) Top 10 sıralama kullanılır.
-  const FIREBASE_DB_URL = "";
+  const FIREBASE_DB_URL = "https://tekel-oyunu-default-rtdb.europe-west1.firebasedatabase.app";
 
   // 5 Çıkış Bölgesi (x, y: alt-orta referans noktası; w, h: normalize 0..1)
   const spawnZones = [
