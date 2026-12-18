@@ -224,11 +224,11 @@ body {
 /* Köşe Şişe Hakkı HUD (20 Efes Tombul + 20 Stella) */
 .ammo-hud {
   position: absolute;
-  bottom: clamp(6px, 2.2cqh, 18px);
-  right: clamp(8px, 1.8cqw, 20px);
+  bottom: clamp(8px, 2.4cqh, 20px);
+  right: clamp(10px, 2cqw, 22px);
   display: flex;
   align-items: center;
-  gap: clamp(5px, 0.9cqw, 10px);
+  gap: clamp(6px, 1.1cqw, 12px);
   pointer-events: none;
   z-index: 12;
 }
@@ -236,14 +236,14 @@ body {
 .ammo-card {
   display: flex;
   align-items: center;
-  gap: clamp(4px, 0.7cqw, 8px);
-  padding: clamp(3px, 0.9cqh, 7px) clamp(7px, 1.1cqw, 13px);
-  border-radius: clamp(8px, 1.5cqh, 12px);
-  background: rgba(8, 16, 13, 0.82);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  gap: clamp(6px, 0.9cqw, 10px);
+  padding: clamp(5px, 1.2cqh, 10px) clamp(10px, 1.4cqw, 16px);
+  border-radius: clamp(10px, 1.8cqh, 14px);
+  background: rgba(8, 16, 13, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
   transition: transform 0.12s ease, opacity 0.2s ease, border-color 0.2s ease;
 }
 
@@ -258,10 +258,10 @@ body {
 }
 
 .ammo-icon {
-  width: clamp(20px, 5.2cqh, 38px);
-  height: clamp(20px, 5.2cqh, 38px);
+  width: clamp(34px, 8.2cqh, 60px);
+  height: clamp(34px, 8.2cqh, 60px);
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
 }
 
 .ammo-info {
@@ -272,14 +272,14 @@ body {
 }
 
 .ammo-name {
-  font-size: clamp(7px, 1.45cqh, 10px);
+  font-size: clamp(8px, 1.7cqh, 12px);
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 
 .ammo-count {
-  font-size: clamp(12px, 3.2cqh, 24px);
+  font-size: clamp(16px, 4.2cqh, 30px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: var(--gold);
@@ -537,25 +537,26 @@ body {
   gap: 10px;
 }
 
-/* Zorluk Seçici */
+/* Zorluk Seçici (Üstte 3 dengeli buton, altta tam genişlik ULTURA DELUX ZOR) */
 .difficulty-picker {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: clamp(10px, 1.8vw, 18px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: clamp(12px, 1.8vw, 18px);
 }
 
 .diff-btn {
-  padding: 8px 6px;
+  padding: 10px 8px;
   border-radius: 10px;
   border: 1.5px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: var(--muted);
-  font-size: clamp(10px, 1.15vw, 12px);
+  font-size: clamp(11px, 1.25vw, 13px);
   font-weight: 900;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
   cursor: pointer;
   line-height: 1.15;
+  white-space: nowrap;
   transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -572,21 +573,17 @@ body {
 }
 
 .diff-btn.diff-ultra {
-  border-color: rgba(255, 71, 87, 0.45);
+  grid-column: 1 / -1;
+  border-color: rgba(255, 71, 87, 0.5);
   color: #ffb3ba;
+  letter-spacing: 0.07em;
 }
 
 .diff-btn.diff-ultra.active {
-  background: linear-gradient(135deg, rgba(255, 59, 48, 0.85), rgba(255, 159, 10, 0.85));
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.88), rgba(255, 159, 10, 0.88));
   border-color: #ffe066;
   color: #ffffff;
   box-shadow: 0 0 18px rgba(255, 71, 87, 0.65);
-}
-
-@media (max-width: 520px) {
-  .difficulty-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .btn-secondary {

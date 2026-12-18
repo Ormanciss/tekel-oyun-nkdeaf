@@ -1427,7 +1427,7 @@
 
       const scale = b.startScale + (b.endScale - b.startScale) * t;
       const angle = b.spinDir * b.spinSpeed * b.elapsed;
-      const size = 210 * scale;
+      const size = 235 * scale;
 
       ctx.save();
       ctx.translate(x, y);
