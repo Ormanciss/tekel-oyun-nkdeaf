@@ -36,6 +36,7 @@
   const hudTimerCard = document.getElementById("hud-timer-card");
   const hudHighscore = document.getElementById("hud-highscore");
   const btnSound = document.getElementById("btn-sound");
+  const btnFullscreen = document.getElementById("btn-fullscreen");
   const soundIcon = document.getElementById("sound-icon");
 
   const frenzyBadge = document.getElementById("frenzy-badge");
@@ -1266,6 +1267,33 @@
     soundIcon.textContent = next ? "🔊" : "🔇";
     btnSound.classList.toggle("muted", !next);
   });
+
+  if (btnFullscreen) {
+    btnFullscreen.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      try {
+        if (!document.fullscreenElement) {
+          const targetEl = document.documentElement;
+          if (targetEl.requestFullscreen) {
+            await targetEl.requestFullscreen();
+          } else if (targetEl.webkitRequestFullscreen) {
+            await targetEl.webkitRequestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape").catch(() => {});
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch {
+        // Bazı tarayıcılar (iOS Safari) tam ekran / yön kilidini desteklemez
+      }
+    });
+  }
 
   // =========================================================================
   // ANA DÖNGÜ (REQUESTANIMATIONFRAME)
