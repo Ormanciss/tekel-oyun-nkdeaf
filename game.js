@@ -12,6 +12,8 @@
   const HIT_DISPLAY_TIME = 0.45; // saniye
   const PENALTY_CHANCE = 0.18; // %18 ceza tabelası ihtimali
   const PENALTY_POINTS = 15;
+  const INITIAL_EFES_AMMO = 20;
+  const INITIAL_STELLA_AMMO = 20;
   const HIGHSCORE_KEY = "tekelciyi_vur_highscore_v1";
   const LEADERBOARD_KEY = "tekelciyi_vur_leaderboard_v1";
   const PLAYER_NAME_KEY = "tekelciyi_vur_player_name_v1";
@@ -137,6 +139,11 @@
 
   const frenzyBadge = document.getElementById("frenzy-badge");
   const calibrationBanner = document.getElementById("calibration-banner");
+  const ammoEfesCard = document.getElementById("ammo-efes-card");
+  const ammoStellaCard = document.getElementById("ammo-stella-card");
+  const ammoEfesCountEl = document.getElementById("ammo-efes-count");
+  const ammoStellaCountEl = document.getElementById("ammo-stella-count");
+  const gameoverTitleEl = document.querySelector(".gameover-title");
 
   const screenStart = document.getElementById("screen-start");
   const screenGameover = document.getElementById("screen-gameover");
@@ -425,6 +432,8 @@
     timeLeft: ROUND_DURATION,
     totalThrows: 0,
     totalHits: 0,
+    efesAmmo: INITIAL_EFES_AMMO,
+    stellaAmmo: INITIAL_STELLA_AMMO,
     spawnCooldown: 0.4,
     lastZoneId: -1,
     frenzyShown: false,
@@ -651,6 +660,17 @@
     hudTime.textContent = Math.ceil(Math.max(0, state.timeLeft));
     hudHighscore.textContent = state.highScore;
 
+    if (ammoEfesCountEl) ammoEfesCountEl.textContent = state.efesAmmo;
+    if (ammoStellaCountEl) ammoStellaCountEl.textContent = state.stellaAmmo;
+    if (ammoEfesCard) {
+      ammoEfesCard.classList.toggle("empty", state.efesAmmo <= 0);
+      ammoEfesCard.classList.toggle("low", state.efesAmmo > 0 && state.efesAmmo <= 5);
+    }
+    if (ammoStellaCard) {
+      ammoStellaCard.classList.toggle("empty", state.stellaAmmo <= 0);
+      ammoStellaCard.classList.toggle("low", state.stellaAmmo > 0 && state.stellaAmmo <= 5);
+    }
+
     if (state.mode === "playing" && state.timeLeft <= FRENZY_THRESHOLD) {
       hudTimerCard.classList.add("warning");
       if (!state.frenzyShown) {
@@ -668,6 +688,15 @@
     void hudComboCard.offsetWidth;
     hudComboCard.classList.add("pop");
     setTimeout(() => hudComboCard.classList.remove("pop"), 170);
+  }
+
+  function triggerAmmoPop(bottleType) {
+    const card = bottleType === "efes" ? ammoEfesCard : ammoStellaCard;
+    if (!card) return;
+    card.classList.remove("pop");
+    void card.offsetWidth;
+    card.classList.add("pop");
+    setTimeout(() => card.classList.remove("pop"), 140);
   }
 
   function triggerShake(intensity, duration) {
@@ -881,6 +910,26 @@
   function throwBottle(targetX, targetY) {
     if (state.mode !== "playing") return;
 
+    // Kalan şişe hakkına göre rastgele Efes Tombul veya Stella seç
+    const canEfes = state.efesAmmo > 0;
+    const canStella = state.stellaAmmo > 0;
+    if (!canEfes && !canStella) return;
+
+    let bottleType;
+    if (canEfes && canStella) {
+      bottleType = Math.random() < 0.5 ? "efes" : "stella";
+    } else {
+      bottleType = canEfes ? "efes" : "stella";
+    }
+
+    if (bottleType === "efes") {
+      state.efesAmmo--;
+    } else {
+      state.stellaAmmo--;
+    }
+    triggerAmmoPop(bottleType);
+    updateHUD();
+
     SoundEngine.ensureContext();
     SoundEngine.playWhoosh();
 
@@ -894,9 +943,6 @@
     // Yukarıdaki (uzak) hedeflere giderken perspektif gereği daha da küçülsün
     const depthFactor = clamp(targetY / CANVAS_H, 0.35, 1.0);
     const endScale = 0.24 + depthFactor * 0.18;
-
-    // Her atışta rastgele Efes Tombul veya Stella şişesi seç
-    const bottleType = Math.random() < 0.5 ? "efes" : "stella";
 
     state.bottles.push({
       startX,
@@ -1012,6 +1058,8 @@
     state.timeLeft = ROUND_DURATION;
     state.totalThrows = 0;
     state.totalHits = 0;
+    state.efesAmmo = INITIAL_EFES_AMMO;
+    state.stellaAmmo = INITIAL_STELLA_AMMO;
     state.spawnCooldown = 0.35;
     state.lastZoneId = -1;
     state.frenzyShown = false;
@@ -1030,10 +1078,14 @@
     updateHUD();
   }
 
-  function endGame() {
+  function endGame(reasonTitle = "SÜRE BİTTİ!") {
     state.mode = "gameover";
     state.targets = [];
     state.bottles = [];
+
+    if (gameoverTitleEl) {
+      gameoverTitleEl.textContent = reasonTitle;
+    }
 
     SoundEngine.playTimeUpBell();
 
@@ -1308,6 +1360,17 @@
         resolveBottleImpact(b.targetX, b.targetY, b.bottleType);
         state.bottles.splice(i, 1);
       }
+    }
+
+    // Tüm şişeler bittiyse ve son fırlatılan şişe de hedefine ulaştıysa turu bitir
+    if (
+      state.mode === "playing" &&
+      state.efesAmmo <= 0 &&
+      state.stellaAmmo <= 0 &&
+      state.bottles.length === 0
+    ) {
+      endGame("ŞİŞELER BİTTİ!");
+      return;
     }
   }
 

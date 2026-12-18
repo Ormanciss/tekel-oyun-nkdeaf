@@ -221,6 +221,75 @@ body {
   }
 }
 
+/* Köşe Şişe Hakkı HUD (20 Efes Tombul + 20 Stella) */
+.ammo-hud {
+  position: absolute;
+  bottom: clamp(6px, 2.2cqh, 18px);
+  right: clamp(8px, 1.8cqw, 20px);
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 0.9cqw, 10px);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.ammo-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.7cqw, 8px);
+  padding: clamp(3px, 0.9cqh, 7px) clamp(7px, 1.1cqw, 13px);
+  border-radius: clamp(8px, 1.5cqh, 12px);
+  background: rgba(8, 16, 13, 0.82);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.ammo-card.pop {
+  transform: scale(1.1);
+  border-color: var(--gold);
+}
+
+.ammo-card.empty {
+  opacity: 0.42;
+  border-color: rgba(255, 71, 87, 0.45);
+}
+
+.ammo-icon {
+  width: clamp(20px, 5.2cqh, 38px);
+  height: clamp(20px, 5.2cqh, 38px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.ammo-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+
+.ammo-name {
+  font-size: clamp(7px, 1.45cqh, 10px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ammo-count {
+  font-size: clamp(12px, 3.2cqh, 24px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.ammo-card.low .ammo-count {
+  color: #ff6b7a;
+}
+
 /* Kalibrasyon Şeridi */
 .calibration-banner {
   position: absolute;
