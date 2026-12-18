@@ -10,7 +10,7 @@
   const FRENZY_THRESHOLD = 20; // son 20 saniye
   const BOTTLE_FLIGHT_TIME = 0.22; // saniye
   const HIT_DISPLAY_TIME = 0.45; // saniye
-  const PENALTY_CHANCE = 0.24; // %24 ceza tabelası ihtimali
+  const PENALTY_CHANCE = 0.18; // %18 ceza tabelası ihtimali
   const PENALTY_POINTS = 15;
   const HIGHSCORE_KEY = "tekelciyi_vur_highscore_v1";
 
@@ -537,19 +537,19 @@
     const isPenalty = Math.random() < PENALTY_CHANCE;
     const isFastZone = zone.id === 5; // Ön ahşap tezgâh (yakın/hızlı)
 
-    const riseDuration = isFrenzy ? 0.13 : 0.17;
+    const riseDuration = isFrenzy ? 0.17 : 0.22;
     let stayDuration = isFrenzy
-      ? 0.40 + Math.random() * 0.22
-      : 0.62 + Math.random() * 0.30;
+      ? 0.58 + Math.random() * 0.28
+      : 0.92 + Math.random() * 0.42;
 
     if (isFastZone) {
-      stayDuration *= 0.80;
+      stayDuration *= 0.84;
     }
     if (isPenalty) {
-      stayDuration *= 0.92;
+      stayDuration *= 0.95;
     }
 
-    const fallDuration = isFrenzy ? 0.12 : 0.16;
+    const fallDuration = isFrenzy ? 0.16 : 0.21;
 
     state.targets.push({
       zone,
@@ -647,7 +647,7 @@
   function resolveBottleImpact(impactX, impactY) {
     // Yakın hedefler (y değeri daha büyük olanlar) öncelikli kontrol edilir
     const sortedTargets = [...state.targets].sort((a, b) => b.zone.y - a.zone.y);
-    const pad = 6; // Daha keskin nişan için sıkılaştırılmış tolerans
+    const pad = 12; // Dokunmatik/hızlı tıklama için hafif tolerans
 
     let hitTarget = null;
     for (const target of sortedTargets) {
@@ -969,16 +969,15 @@
 
     // Hedef spawn zamanlayıcısı
     const isFrenzy = state.timeLeft <= FRENZY_THRESHOLD;
-    const maxConcurrent =
-      state.timeLeft <= 10 ? 3 : state.timeLeft <= 35 ? 2 : 1;
+    const maxConcurrent = isFrenzy ? 2 : 1;
 
     state.spawnCooldown -= dt;
     if (state.spawnCooldown <= 0 && state.targets.length < maxConcurrent) {
       spawnTarget();
       if (isFrenzy) {
-        state.spawnCooldown = 0.18 + Math.random() * 0.2;
+        state.spawnCooldown = 0.28 + Math.random() * 0.25;
       } else {
-        state.spawnCooldown = 0.32 + Math.random() * 0.3;
+        state.spawnCooldown = 0.45 + Math.random() * 0.4;
       }
     }
 
