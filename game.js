@@ -1593,14 +1593,6 @@
     }
   });
 
-  window.addEventListener("keydown", (e) => {
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
-    if (e.key === "d" || e.key === "D") {
-      toggleCalibrationMode();
-    }
-  });
-
   diffButtons.forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
