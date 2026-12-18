@@ -15,6 +15,95 @@
   const HIGHSCORE_KEY = "tekelciyi_vur_highscore_v1";
   const LEADERBOARD_KEY = "tekelciyi_vur_leaderboard_v1";
   const PLAYER_NAME_KEY = "tekelciyi_vur_player_name_v1";
+  const DIFFICULTY_KEY = "tekelciyi_vur_difficulty_v1";
+
+  // 4 Zorluk Seviyesi Ayarları
+  const DIFFICULTIES = {
+    kolay: {
+      label: "KOLAY",
+      riseNormal: 0.26,
+      riseFrenzy: 0.2,
+      stayNormalMin: 1.2,
+      stayNormalVar: 0.45,
+      stayFrenzyMin: 0.85,
+      stayFrenzyVar: 0.3,
+      fallNormal: 0.24,
+      fallFrenzy: 0.18,
+      cooldownNormalMin: 0.55,
+      cooldownNormalVar: 0.35,
+      cooldownFrenzyMin: 0.38,
+      cooldownFrenzyVar: 0.27,
+      maxNormal: 1,
+      maxFrenzy: 2,
+      penaltyChance: 0.12,
+      penaltyPoints: 10,
+      hitPad: 16,
+      scoreMult: 1
+    },
+    normal: {
+      label: "NORMAL",
+      riseNormal: 0.22,
+      riseFrenzy: 0.17,
+      stayNormalMin: 0.92,
+      stayNormalVar: 0.42,
+      stayFrenzyMin: 0.58,
+      stayFrenzyVar: 0.28,
+      fallNormal: 0.21,
+      fallFrenzy: 0.16,
+      cooldownNormalMin: 0.45,
+      cooldownNormalVar: 0.4,
+      cooldownFrenzyMin: 0.28,
+      cooldownFrenzyVar: 0.25,
+      maxNormal: 1,
+      maxFrenzy: 2,
+      penaltyChance: 0.18,
+      penaltyPoints: 15,
+      hitPad: 12,
+      scoreMult: 1
+    },
+    zor: {
+      label: "ZOR",
+      riseNormal: 0.16,
+      riseFrenzy: 0.12,
+      stayNormalMin: 0.58,
+      stayNormalVar: 0.3,
+      stayFrenzyMin: 0.38,
+      stayFrenzyVar: 0.2,
+      fallNormal: 0.15,
+      fallFrenzy: 0.11,
+      cooldownNormalMin: 0.28,
+      cooldownNormalVar: 0.27,
+      cooldownFrenzyMin: 0.16,
+      cooldownFrenzyVar: 0.18,
+      maxNormal: 2,
+      maxFrenzy: 3,
+      penaltyChance: 0.25,
+      penaltyPoints: 20,
+      hitPad: 7,
+      scoreMult: 1.5
+    },
+    ultra: {
+      label: "ULTURA DELUX ZOR",
+      riseNormal: 0.11,
+      riseFrenzy: 0.08,
+      stayNormalMin: 0.36,
+      stayNormalVar: 0.2,
+      stayFrenzyMin: 0.24,
+      stayFrenzyVar: 0.16,
+      fallNormal: 0.1,
+      fallFrenzy: 0.08,
+      cooldownNormalMin: 0.14,
+      cooldownNormalVar: 0.14,
+      cooldownFrenzyMin: 0.08,
+      cooldownFrenzyVar: 0.1,
+      maxNormal: 3,
+      maxFrenzy: 4,
+      penaltyChance: 0.32,
+      penaltyPoints: 25,
+      hitPad: 3,
+      scoreMult: 2
+    }
+  };
 
   // Ortak online sıralama için ücretsiz Firebase Realtime Database URL'si
   // Örnek: "https://tekel-oyunu-default-rtdb.europe-west1.firebasedatabase.app"
@@ -54,6 +143,7 @@
   const screenLeaderboard = document.getElementById("screen-leaderboard");
   const btnPlay = document.getElementById("btn-play");
   const btnReplay = document.getElementById("btn-replay");
+  const btnBackMenu = document.getElementById("btn-back-menu");
   const btnOpenLeaderboard = document.getElementById("btn-open-leaderboard");
   const btnCloseLeaderboard = document.getElementById("btn-close-leaderboard");
   const playerNameInput = document.getElementById("player-name-input");
@@ -61,6 +151,7 @@
   const modalLeaderboardEl = document.getElementById("modal-leaderboard");
   const leaderboardModeBadge = document.getElementById("leaderboard-mode-badge");
   const modalLeaderboardModeBadge = document.getElementById("modal-leaderboard-mode-badge");
+  const diffButtons = Array.from(document.querySelectorAll(".diff-btn"));
 
   const finalScoreEl = document.getElementById("final-score");
   const finalHighscoreEl = document.getElementById("final-highscore");
@@ -327,6 +418,7 @@
   // =========================================================================
   const state = {
     mode: "start", // "start" | "playing" | "gameover"
+    difficulty: loadDifficulty(),
     score: 0,
     highScore: loadHighScore(),
     combo: 0,
@@ -353,6 +445,29 @@
     calibrationMode: false,
     dragInfo: null
   };
+
+  function loadDifficulty() {
+    try {
+      const saved = localStorage.getItem(DIFFICULTY_KEY);
+      if (saved && DIFFICULTIES[saved]) return saved;
+    } catch {}
+    return "normal";
+  }
+
+  function setDifficulty(key) {
+    if (!DIFFICULTIES[key]) return;
+    state.difficulty = key;
+    try {
+      localStorage.setItem(DIFFICULTY_KEY, key);
+    } catch {}
+    diffButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.diff === key);
+    });
+  }
+
+  function getDiffConfig() {
+    return DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
+  }
 
   function loadHighScore() {
     try {
@@ -479,7 +594,8 @@
 
       const name = document.createElement("span");
       name.className = "lb-name";
-      name.textContent = item.name || "Tekelci";
+      const diffTag = item.diff ? ` [${item.diff}]` : "";
+      name.textContent = `${item.name || "Tekelci"}${diffTag}`;
 
       const acc = document.createElement("span");
       acc.className = "lb-acc";
@@ -682,14 +798,15 @@
     const zone = candidates[Math.floor(Math.random() * candidates.length)];
     state.lastZoneId = zone.id;
 
+    const cfg = getDiffConfig();
     const isFrenzy = state.timeLeft <= FRENZY_THRESHOLD;
-    const isPenalty = Math.random() < PENALTY_CHANCE;
+    const isPenalty = Math.random() < cfg.penaltyChance;
     const isFastZone = zone.id === 5; // Ön ahşap tezgâh (yakın/hızlı)
 
-    const riseDuration = isFrenzy ? 0.17 : 0.22;
+    const riseDuration = isFrenzy ? cfg.riseFrenzy : cfg.riseNormal;
     let stayDuration = isFrenzy
-      ? 0.58 + Math.random() * 0.28
-      : 0.92 + Math.random() * 0.42;
+      ? cfg.stayFrenzyMin + Math.random() * cfg.stayFrenzyVar
+      : cfg.stayNormalMin + Math.random() * cfg.stayNormalVar;
 
     if (isFastZone) {
       stayDuration *= 0.84;
@@ -698,7 +815,7 @@
       stayDuration *= 0.95;
     }
 
-    const fallDuration = isFrenzy ? 0.16 : 0.21;
+    const fallDuration = isFrenzy ? cfg.fallFrenzy : cfg.fallNormal;
 
     state.targets.push({
       zone,
@@ -799,8 +916,9 @@
 
   function resolveBottleImpact(impactX, impactY, bottleType = "stella") {
     // Yakın hedefler (y değeri daha büyük olanlar) öncelikli kontrol edilir
+    const cfg = getDiffConfig();
     const sortedTargets = [...state.targets].sort((a, b) => b.zone.y - a.zone.y);
-    const pad = 12; // Dokunmatik/hızlı tıklama için hafif tolerans
+    const pad = cfg.hitPad;
 
     let hitTarget = null;
     for (const target of sortedTargets) {
@@ -839,14 +957,14 @@
 
     if (hitTarget.type === "penalty") {
       // Ceza tabelasına vuruldu!
-      state.score = Math.max(0, state.score - PENALTY_POINTS);
+      state.score = Math.max(0, state.score - cfg.penaltyPoints);
       state.combo = 0;
       state.redFlashAlpha = 0.42;
 
       SoundEngine.playBuzzer();
       triggerShake(13, 0.28);
       spawnHitParticles(impactX, impactY, true);
-      addFloatingText(impactX, impactY - 12, "-15 YASAK!", "#ff4757", 1.25);
+      addFloatingText(impactX, impactY - 12, `-${cfg.penaltyPoints} YASAK!`, "#ff4757", 1.25);
       updateHUD();
       return;
     }
@@ -856,7 +974,7 @@
     state.combo++;
 
     const multiplier = Math.min(state.combo, 10);
-    const gained = hitTarget.zone.points * multiplier;
+    const gained = Math.round(hitTarget.zone.points * multiplier * cfg.scoreMult);
     state.score += gained;
 
     if (state.score > state.highScore) {
@@ -948,6 +1066,7 @@
     const entry = {
       id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       name: getPlayerName(),
+      diff: state.difficulty === "ultra" ? "ULTURA" : getDiffConfig().label,
       score: state.score,
       accuracy,
       ts: Date.now()
@@ -1133,16 +1252,17 @@
     updateHUD();
 
     // Hedef spawn zamanlayıcısı
+    const cfg = getDiffConfig();
     const isFrenzy = state.timeLeft <= FRENZY_THRESHOLD;
-    const maxConcurrent = isFrenzy ? 2 : 1;
+    const maxConcurrent = isFrenzy ? cfg.maxFrenzy : cfg.maxNormal;
 
     state.spawnCooldown -= dt;
     if (state.spawnCooldown <= 0 && state.targets.length < maxConcurrent) {
       spawnTarget();
       if (isFrenzy) {
-        state.spawnCooldown = 0.28 + Math.random() * 0.25;
+        state.spawnCooldown = cfg.cooldownFrenzyMin + Math.random() * cfg.cooldownFrenzyVar;
       } else {
-        state.spawnCooldown = 0.45 + Math.random() * 0.4;
+        state.spawnCooldown = cfg.cooldownNormalMin + Math.random() * cfg.cooldownNormalVar;
       }
     }
 
@@ -1418,6 +1538,13 @@
     }
   });
 
+  diffButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setDifficulty(btn.dataset.diff);
+    });
+  });
+
   if (btnOpenLeaderboard) {
     btnOpenLeaderboard.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1442,6 +1569,15 @@
     e.stopPropagation();
     startGame();
   });
+
+  if (btnBackMenu) {
+    btnBackMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.mode = "start";
+      screenGameover.classList.add("hidden");
+      screenStart.classList.remove("hidden");
+    });
+  }
 
   btnSound.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1498,6 +1634,7 @@
 
   // Başlatma
   restorePlayerName();
+  setDifficulty(state.difficulty);
   updateLeaderboardBadges();
   updateHUD();
   loadAllAssets().then(() => {

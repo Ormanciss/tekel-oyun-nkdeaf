@@ -94,6 +94,13 @@
           />
         </div>
 
+        <div class="difficulty-picker" role="radiogroup" aria-label="Zorluk Seviyesi">
+          <button type="button" class="diff-btn" data-diff="kolay">KOLAY</button>
+          <button type="button" class="diff-btn active" data-diff="normal">NORMAL</button>
+          <button type="button" class="diff-btn" data-diff="zor">ZOR</button>
+          <button type="button" class="diff-btn diff-ultra" data-diff="ultra">🔥 ULTURA DELUX ZOR</button>
+        </div>
+
         <div class="modal-actions">
           <button id="btn-play" class="btn-primary" type="button">OYNA</button>
           <button id="btn-open-leaderboard" class="btn-secondary" type="button">🏆 SIRALAMA</button>
@@ -131,7 +138,10 @@
           <ol id="gameover-leaderboard" class="leaderboard-list"></ol>
         </div>
 
-        <button id="btn-replay" class="btn-primary" type="button">TEKRAR OYNA</button>
+        <div class="modal-actions">
+          <button id="btn-replay" class="btn-primary" type="button">TEKRAR OYNA</button>
+          <button id="btn-back-menu" class="btn-secondary" type="button">ZORLUK SEÇ</button>
+        </div>
       </div>
     </section>
 
